@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ master ]
   workflow_dispatch:
 
 jobs:
@@ -14,19 +14,31 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
           java-version: '17'
+          distribution: 'temurin'
 
-      - name: Accept Android SDK Licenses
+      - name: Generate placeholder launcher icons
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          mkdir -p app/src/main/res/mipmap-mdpi \
+                   app/src/main/res/mipmap-hdpi \
+                   app/src/main/res/mipmap-xhdpi \
+                   app/src/main/res/mipmap-xxhdpi \
+                   app/src/main/res/mipmap-xxxhdpi
+          python3 -c '
+          import base64
+          png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+          for d in ["mipmap-mdpi","mipmap-hdpi","mipmap-xhdpi","mipmap-xxhdpi","mipmap-xxxhdpi"]:
+              for name in ["ic_launcher.png", "ic_launcher_round.png"]:
+                  with open(f"app/src/main/res/{d}/{name}", "wb") as f:
+                      f.write(png)
+          '
 
       - name: Assemble Debug APK
         run: |
           chmod +x gradlew || true
-          if [ -f ./gradlew ]; then
+          if [ -f "./gradlew" ]; then
             ./gradlew assembleDebug
           else
             gradle assembleDebug
