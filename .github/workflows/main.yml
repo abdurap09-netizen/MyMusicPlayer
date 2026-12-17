@@ -39,9 +39,11 @@ jobs:
         run: |
           chmod +x gradlew || true
           if [ -f "./gradlew" ]; then
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug --stacktrace
+
           else
-            gradle assembleDebug
+            gradle assembleDebug --stacktrace
+
           fi
 
       - name: Upload APK artifact
